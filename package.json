@@ -1,0 +1,42 @@
+{
+  "name": "system-design-notes",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "Curated notes on distributed systems, architecture patterns, and system design fundamentals",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "astro": "astro",
+    "check": "astro check",
+    "lint": "astro check",
+    "migrate:notion": "node src/scripts/migrate-notion.js",
+    "new:note": "node src/scripts/new-note.js",
+    "clean": "rm -rf dist .astro node_modules/.cache"
+  },
+  "dependencies": {
+    "astro": "^7.2.2",
+    "markdown-it": "^15.0.0",
+    "sanitize-html": "^2.17.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "@astrojs/mdx": "^7.0.5",
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.3",
+    "@lucide/astro": "^1.31.0",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/markdown-it": "^14.1.2",
+    "@types/sanitize-html": "^2.16.1",
+    "clsx": "^2.1.1",
+    "pagefind": "^1.5.2",
+    "tailwind-merge": "^3.6.0",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^6.0.3"
+  },
+  "packageManager": "pnpm@11.22.0"
+}

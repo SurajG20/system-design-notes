@@ -1,0 +1,114 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import NoteMetadata from '@/components/notes/NoteMetadata.astro';
+import TableOfContents from '@/components/notes/TableOfContents.astro';
+import ReadingProgress from '@/components/notes/ReadingProgress.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  publishDate: Date;
+  updatedDate?: Date;
+  category: string;
+  tags: string[];
+  readingTime?: number;
+  coverImage?: string;
+  series?: string;
+  seriesOrder?: number;
+  relatedNotes?: string[];
+  canonicalURL?: string;
+  ogImage?: string;
+}
+
+const {
+  title,
+  description,
+  publishDate,
+  updatedDate,
+  category,
+  tags,
+  readingTime,
+  coverImage,
+  series,
+  seriesOrder,
+  relatedNotes,
+  canonicalURL,
+  ogImage,
+} = Astro.props;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalURL={canonicalURL}
+  ogImage={coverImage || ogImage}
+>
+  <ReadingProgress />
+  
+  <article class="container mx-auto px-4 py-8 md:py-12 lg:py-16 min-w-0">
+    <div class="grid gap-8 lg:grid-cols-[1fr_280px] min-w-0">
+      <div class="max-w-3xl min-w-0 w-full">
+        <header class="mb-8 space-y-4">
+          {series && (
+            <div class="flex items-center gap-2 text-sm text-muted-foreground">
+              <span class="font-medium">Series:</span>
+              <span class="text-primary font-semibold">{series}</span>
+              {seriesOrder && <span>• Part {seriesOrder}</span>}
+            </div>
+          )}
+          <h1 class="font-display text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-balance">
+            {title}
+          </h1>
+          <p class="text-lg text-muted-foreground leading-relaxed">{description}</p>
+          
+          <NoteMetadata
+            publishDate={publishDate}
+            updatedDate={updatedDate}
+            category={category}
+            tags={tags}
+            readingTime={readingTime}
+          />
+        </header>
+        
+        {coverImage && (
+          <figure class="mb-8 rounded-xl border border-border overflow-hidden">
+            <img src={coverImage} alt="" class="w-full h-auto" loading="eager" />
+          </figure>
+        )}
+        
+        <div class="prose prose-lg dark:prose-invert prose-img:rounded-xl prose-headings:font-display prose-headings:tracking-tight max-w-none w-full min-w-0 break-words">
+          <slot />
+        </div>
+        
+        {relatedNotes && relatedNotes.length > 0 && (
+          <section class="mt-16 pt-8 border-t border-border">
+            <h2 class="mb-4 font-display text-xl font-semibold">Related Notes</h2>
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {relatedNotes.map(async (slug) => {
+                const note = await import(`@/utils/content`).then(m => m.getNoteBySlug(slug));
+                if (!note) return null;
+                return (
+                  <a
+                    href={`/notes/${note.slug}`}
+                    class="group p-4 rounded-xl border border-border bg-card hover:border-primary/50 hover:bg-accent/30 transition-all"
+                  >
+                    <h3 class="font-semibold text-foreground group-hover:text-primary transition-colors">
+                      {note.data.title}
+                    </h3>
+                    <p class="mt-1 text-sm text-muted-foreground line-clamp-2">
+                      {note.data.description}
+                    </p>
+                  </a>
+                );
+              })}
+            </div>
+          </section>
+        )}
+      </div>
+      
+      <aside class="hidden lg:block">
+        <TableOfContents />
+      </aside>
+    </div>
+  </article>
+</BaseLayout>

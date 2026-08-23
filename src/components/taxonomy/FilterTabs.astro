@@ -1,0 +1,83 @@
+---
+import { cn } from '@/utils/cn';
+
+interface Props {
+  tabs: { value: string; label: string; count?: number }[];
+  activeTab: string;
+  /** When provided, tabs render as links to getHref(value) instead of inert buttons. */
+  getHref?: (value: string) => string;
+  variant?: 'default' | 'underline';
+}
+
+const { tabs, activeTab, getHref, variant = 'default' } = Astro.props;
+
+interface TabLike {
+  value: string;
+  count?: number;
+}
+
+function getTabClass(tab: TabLike) {
+  const isActive = tab.value === activeTab;
+  const base = 'px-4 py-2 rounded-md text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+
+  if (variant === 'default') {
+    if (isActive) {
+      return cn(base, 'bg-primary text-primary-foreground shadow-sm');
+    }
+    return cn(base, 'bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground', tab.count !== undefined && 'gap-1.5');
+  } else {
+    if (isActive) {
+      return cn(base, 'border-b-2 border-primary text-primary pb-[calc(2px-1px)]', tab.count !== undefined && 'gap-1.5');
+    }
+    return cn(base, 'border-b-2 border-transparent text-muted-foreground hover:text-foreground hover:border-border', tab.count !== undefined && 'gap-1.5');
+  }
+}
+
+function getCountClass(tab: TabLike) {
+  const isActive = tab.value === activeTab;
+  if (variant === 'default') {
+    if (isActive) {
+      return 'text-xs px-2 py-0.5 rounded-full bg-primary-foreground/20 text-primary-foreground';
+    }
+    return 'text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground';
+  }
+  return 'text-xs px-2 py-0.5 rounded-full bg-transparent text-muted-foreground';
+}
+---
+<div class="flex flex-wrap gap-2" role="tablist" aria-label="Filter options">
+  {tabs.map((tab) => (
+    getHref ? (
+      <a
+        role="tab"
+        aria-selected={tab.value === activeTab}
+        aria-controls={`panel-${tab.value}`}
+        id={`tab-${tab.value}`}
+        href={getHref(tab.value)}
+        class={getTabClass(tab)}
+      >
+        {tab.label}
+        {tab.count !== undefined && (
+          <span class={getCountClass(tab)}>
+            {tab.count}
+          </span>
+        )}
+      </a>
+    ) : (
+      <button
+        type="button"
+        role="tab"
+        aria-selected={tab.value === activeTab}
+        aria-controls={`panel-${tab.value}`}
+        id={`tab-${tab.value}`}
+        class={getTabClass(tab)}
+      >
+        {tab.label}
+        {tab.count !== undefined && (
+          <span class={getCountClass(tab)}>
+            {tab.count}
+          </span>
+        )}
+      </button>
+    )
+  ))}
+</div>

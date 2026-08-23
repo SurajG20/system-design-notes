@@ -1,0 +1,58 @@
+---
+---
+<div
+  id="reading-progress"
+  class="fixed top-0 left-0 z-50 h-1 w-full bg-border"
+  role="progressbar"
+  aria-valuenow="0"
+  aria-valuemin="0"
+  aria-valuemax="100"
+  aria-label="Reading progress"
+>
+  <div
+    class="h-full bg-primary transition-all duration-100 ease-out origin-left"
+    style="transform: scaleX(0); transform-origin: left;"
+  ></div>
+</div>
+
+<script>
+  const progressBar = document.querySelector<HTMLElement>('#reading-progress > div');
+  const progressContainer = document.getElementById('reading-progress');
+
+  if (progressBar && progressContainer) {
+    const updateProgress = () => {
+      const article = document.querySelector('article');
+      if (!article) return;
+
+      const articleTop = article.getBoundingClientRect().top;
+      const articleHeight = article.offsetHeight;
+      const viewportHeight = window.innerHeight;
+
+      const scrollTop = -articleTop;
+      const maxScroll = articleHeight - viewportHeight;
+
+      if (maxScroll > 0) {
+        const progress = Math.min(Math.max(scrollTop / maxScroll, 0), 1);
+        progressBar.style.transform = `scaleX(${progress})`;
+        progressContainer.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
+      }
+    };
+
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          updateProgress();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    });
+
+    // Initial calculation
+    updateProgress();
+
+    // Recalculate on resize
+    window.addEventListener('resize', updateProgress);
+  }
+</script>

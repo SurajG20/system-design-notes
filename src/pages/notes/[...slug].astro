@@ -1,0 +1,39 @@
+---
+import NoteLayout from '@/layouts/NoteLayout.astro';
+import { getCollection, render } from 'astro:content';
+import { getRelatedNotes } from '@/utils/content';
+
+export async function getStaticPaths() {
+  const notes = await getCollection('notes');
+  
+  const filtered = notes.filter((note) => !note.data.draft);
+  
+  return filtered.map((note) => ({
+    params: { slug: note.id.replace(/\//g, '-') },
+    props: { note },
+  }));
+}
+
+const { note } = Astro.props;
+const { Content } = await render(note);
+const noteSlug = note.id.replace(/\//g, '-');
+const relatedNotes = await getRelatedNotes(noteSlug, 3);
+---
+
+<NoteLayout
+  title={note.data.title}
+  description={note.data.description}
+  publishDate={note.data.publishDate}
+  updatedDate={note.data.updatedDate}
+  category={note.data.category}
+  tags={note.data.tags}
+  readingTime={note.data.readingTime}
+  coverImage={note.data.coverImage}
+  series={note.data.series}
+  seriesOrder={note.data.seriesOrder}
+  relatedNotes={relatedNotes.map((n) => n.id.replace(/\//g, '-'))}
+  canonicalURL={`/notes/${noteSlug}`}
+  ogImage={note.data.coverImage}
+>
+  <Content />
+</NoteLayout>

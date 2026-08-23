@@ -1,0 +1,161 @@
+---
+title: "Consensus Algorithms: Raft vs Paxos"
+description: "Comparing Raft and Paxos consensus algorithms, their trade-offs, and when to use each in distributed systems."
+category: "distributed-systems"
+tags: ["consensus", "raft", "paxos", "leader-election", "replication"]
+publishDate: 2024-01-18
+updatedDate: 2024-01-22
+readingTime: 12
+coverImage: "/images/consensus.png"
+series: "Distributed Systems Fundamentals"
+seriesOrder: 2
+relatedNotes: ["cap-theorem", "leader-election"]
+---
+
+Consensus is the problem of getting a group of nodes to agree on a single value. It's fundamental to building reliable distributed systems.
+
+## Why Consensus Matters
+
+- **Leader election**: Who coordinates?
+- **State machine replication**: Keeping replicas in sync
+- **Configuration management**: Cluster membership changes
+- **Distributed locks**: Coordinating access to resources
+
+## Paxos: The Classic Algorithm
+
+Paxos was introduced by Leslie Lamport in 1998. It's notoriously difficult to understand and implement correctly.
+
+### Basic Paxos (Single-Decree)
+
+1. **Prepare Phase**: Proposer sends `prepare(n)` to majority
+2. **Promise Phase**: Acceptors promise not to accept proposals `< n`
+3. **Accept Phase**: Proposer sends `accept(n, value)` to majority
+4. **Learn Phase**: Learners learn the accepted value
+
+### Multi-Paxos
+
+Optimizes for repeated consensus by electing a stable leader.
+
+```go
+// Simplified Paxos proposer
+type Proposer struct {
+    proposalNumber int
+    acceptors      []Acceptor
+}
+
+func (p *Proposer) Propose(value interface{}) error {
+    // Phase 1: Prepare
+    n := p.generateProposalNumber()
+    promises := p.sendPrepare(n)
+    
+    if len(promises) < p.quorumSize() {
+        return ErrNoQuorum
+    }
+    
+    // Phase 2: Accept
+    chosenValue := p.chooseValue(promises, value)
+    accepted := p.sendAccept(n, chosenValue)
+    
+    if len(accepted) < p.quorumSize() {
+        return ErrNoQuorum
+    }
+    
+    return nil
+}
+```
+
+## Raft: Understandable Consensus
+
+Raft was designed by Diego Ongaro and John Ousterhout in 2014 with the explicit goal of being **understandable**.
+
+### Key Differences from Paxos
+
+| Aspect | Paxos | Raft |
+|--------|-------|------|
+| Leader | Implicit, multiple possible | Explicit, single leader |
+| Log Structure | Single-decree, complex composition | Continuous log entries |
+| Membership Changes | Complex | Joint consensus (simple) |
+| Readability | Low | High |
+
+### Raft States
+
+```
+Follower → Candidate → Leader
+    ↑_______________|
+```
+
+1. **Follower**: Passive, responds to RPCs
+2. **Candidate**: Runs for leader, requests votes
+3. **Leader**: Handles all client requests, replicates log
+
+### Raft Guarantees
+
+1. **Election Safety**: At most one leader per term
+2. **Leader Completeness**: Leader has all committed entries
+3. **State Machine Safety**: Identical logs → identical state
+
+### Leader Election
+
+```go
+// Raft election timeout (randomized 150-300ms)
+func (rf *Raft) startElection() {
+    rf.currentTerm++
+    rf.votedFor = rf.me
+    rf.state = Candidate
+    
+    votes := 1 // Vote for self
+    for i := range rf.peers {
+        if i == rf.me { continue }
+        
+        go func(server int) {
+            args := RequestVoteArgs{
+                Term:         rf.currentTerm,
+                CandidateId:  rf.me,
+                LastLogIndex: rf.getLastLogIndex(),
+                LastLogTerm:  rf.getLastLogTerm(),
+            }
+            reply := RequestVoteReply{}
+            if rf.sendRequestVote(server, &args, &reply) {
+                rf.mu.Lock()
+                if reply.VoteGranted {
+                    votes++
+                    if votes > len(rf.peers)/2 {
+                        rf.becomeLeader()
+                    }
+                } else if reply.Term > rf.currentTerm {
+                    rf.becomeFollower(reply.Term)
+                }
+                rf.mu.Unlock()
+            }
+        }(i)
+    }
+}
+```
+
+## When to Use Which?
+
+### Use Raft When:
+- Building a new system (easier to implement correctly)
+- Team needs to understand and debug the consensus logic
+- Need clear membership change semantics
+- Using etcd, Consul, or TiKV
+
+### Use Paxos When:
+- Working with existing Paxos-based systems (Chubby, Spanner)
+- Need highly optimized, battle-tested implementations
+- Academic/research context
+
+## Production Systems Using Raft
+
+- **etcd**: Kubernetes configuration store
+- **Consul**: Service mesh configuration
+- **TiKV**: Distributed transactional KV store
+- **CockroachDB**: Distributed SQL (Raft variant)
+- **Redis Cluster**: Redis 7+ uses Raft for replication
+
+## Further Reading
+
+- [In Search of an Understandable Consensus Algorithm](https://raft.github.io/raft.pdf) - Original Raft paper
+- [Paxos Made Simple](https://lamport.azurewebsites.net/pubs/paxos-simple.pdf) - Lamport's Paxos paper
+- [Raft Visualization](https://raft.github.io/) - Interactive visualization
+- [Consensus in Distributed Systems](https://www.cs.cornell.edu/courses/cs5412/2011sp/notes/consensus.pdf) - Cornell notes

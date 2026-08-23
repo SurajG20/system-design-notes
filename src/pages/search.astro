@@ -1,0 +1,15 @@
+---
+import ListLayout from '@/layouts/ListLayout.astro';
+---
+
+<ListLayout
+  title="Search"
+  description="Search across all notes, categories, and tags."
+>
+  <div class="text-center py-12">
+    <p class="text-muted-foreground mb-4">
+      Or press <kbd class="px-2 py-1 rounded bg-muted border border-border font-mono">⌘K</kbd> anywhere on the site.
+    </p>
+    <div id="search-page-results" class="max-w-2xl mx-auto text-left"></div>
+  </div>
+</ListLayout>

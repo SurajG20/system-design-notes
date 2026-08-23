@@ -1,0 +1,133 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getNotes, getCategories } from '@/utils/content';
+import NoteCard from '@/components/notes/NoteCard.astro';
+import CategoryList from '@/components/taxonomy/CategoryList.astro';
+import { ChevronRight } from '@lucide/astro';
+
+const recentNotes = await getNotes({ limit: 5, draft: false });
+const categories = await getCategories();
+---
+
+<BaseLayout
+  title="System Design Notes"
+  description="Curated notes on distributed systems, architecture patterns, and system design fundamentals. Built for engineers who want to understand the why behind the how."
+>
+  <section class="container mx-auto px-4 py-12 md:py-20 lg:py-24">
+    <div class="max-w-3xl mx-auto text-center space-y-6">
+      <div class="inline-flex items-center gap-2 rounded-full border border-border bg-background px-4 py-1.5 text-sm font-medium text-muted-foreground">
+        <span class="relative h-2 w-2 rounded-full bg-accent animate-pulse" aria-hidden="true"></span>
+        <span>v1.0 • {recentNotes.length}+ notes • {categories.reduce((sum, c) => sum + c.count, 0)} total</span>
+      </div>
+      
+      <h1 class="font-display text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-balance">
+        System Design Notes
+      </h1>
+      
+      <p class="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto">
+        Curated notes on distributed systems, architecture patterns, and system design fundamentals.
+        Built for engineers who want to understand the <span class="text-foreground font-medium">why</span> behind the <span class="text-foreground font-medium">how</span>.
+      </p>
+      
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <a href="/notes" class="inline-flex items-center gap-2 rounded-md bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors">
+          Browse All Notes
+          <ChevronRight class="h-4 w-4" aria-hidden="true" />
+        </a>
+        <a href="/categories" class="inline-flex items-center gap-2 rounded-md border border-border bg-background px-6 py-3 text-sm font-medium text-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+          Explore Categories
+        </a>
+      </div>
+    </div>
+  </section>
+  
+  <section class="container mx-auto px-4 py-8 md:py-16">
+    <div class="mb-8 flex items-center justify-between">
+      <div>
+        <h2 class="font-display text-2xl md:text-3xl font-bold tracking-tight">Categories</h2>
+        <p class="mt-1 text-muted-foreground">Explore notes organized by topic</p>
+      </div>
+      <a href="/categories" class="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary/80 transition-colors">
+        View all
+        <ChevronRight class="h-4 w-4" aria-hidden="true" />
+      </a>
+    </div>
+    
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {categories.map((cat) => (
+        <CategoryList
+          slug={cat.slug}
+          name={cat.name}
+          count={cat.count}
+          description={cat.slug === 'distributed-systems' ? 'Consensus, replication, partitioning, and fault tolerance' :
+            cat.slug === 'system-design-fundamentals' ? 'Scalability, availability, consistency, and trade-offs' :
+            cat.slug === 'databases' ? 'SQL vs NoSQL, indexing, transactions, sharding' :
+            cat.slug === 'caching' ? 'Cache strategies, invalidation, CDN, Redis' :
+            cat.slug === 'messaging' ? 'Message queues, event streaming, pub/sub' :
+            cat.slug === 'case-studies' ? 'Real-world architectures from tech companies' :
+            'Microservices, event-driven, CQRS, and patterns'}
+        />
+      ))}
+    </div>
+  </section>
+  
+  <section class="container mx-auto px-4 py-8 md:py-16 border-t border-border">
+    <div class="mb-8 flex items-center justify-between">
+      <div>
+        <h2 class="font-display text-2xl md:text-3xl font-bold tracking-tight">Recent Notes</h2>
+        <p class="mt-1 text-muted-foreground">Latest additions to the knowledge base</p>
+      </div>
+      <a href="/notes" class="hidden sm:inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary/80 transition-colors">
+        View all
+        <ChevronRight class="h-4 w-4" aria-hidden="true" />
+      </a>
+    </div>
+    
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {recentNotes.map((note) => (
+        <NoteCard
+          title={note.data.title}
+          description={note.data.description}
+          slug={note.slug}
+          publishDate={note.data.publishDate}
+          updatedDate={note.data.updatedDate}
+          category={note.data.category}
+          tags={note.data.tags}
+          readingTime={note.data.readingTime}
+          coverImage={note.data.coverImage}
+          series={note.data.series}
+          seriesOrder={note.data.seriesOrder}
+        />
+      ))}
+    </div>
+    
+    <div class="mt-8 text-center">
+      <a href="/notes" class="inline-flex items-center gap-2 rounded-md border border-border bg-background px-6 py-3 text-sm font-medium text-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+        View All Notes
+        <ChevronRight class="h-4 w-4" aria-hidden="true" />
+      </a>
+    </div>
+  </section>
+  
+  <section class="container mx-auto px-4 py-12 md:py-16 border-t border-border">
+    <div class="max-w-2xl mx-auto text-center space-y-4">
+      <h2 class="font-display text-2xl md:text-3xl font-bold tracking-tight">Stay Updated</h2>
+      <p class="text-muted-foreground">
+        Get notified when new notes are published. No spam, unsubscribe anytime.
+      </p>
+      <form class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto" action="/subscribe" method="POST">
+        <input
+          type="email"
+          name="email"
+          placeholder="Enter your email"
+          required
+          class="flex-1 rounded-md border border-border bg-background px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+        />
+        <button type="submit" class="rounded-md bg-primary px-6 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors whitespace-nowrap">
+          Subscribe
+        </button>
+      </form>
+      <p class="text-xs text-muted-foreground">Also available via <a href="/rss.xml" class="underline hover:text-foreground">RSS</a></p>
+    </div>
+  </section>
+</BaseLayout>

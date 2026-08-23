@@ -1,0 +1,87 @@
+---
+---
+<nav
+  id="table-of-contents"
+  class="sticky top-24 h-[calc(100vh-6rem)] overflow-y-auto pr-4 border-l border-border pl-6"
+  aria-label="Table of contents"
+>
+  <h3 class="mb-3 font-semibold text-sm uppercase tracking-wider text-muted-foreground">On this page</h3>
+  <ul id="toc-list" class="space-y-1.5 text-sm" role="list">
+    <!-- Populated by JavaScript -->
+  </ul>
+</nav>
+
+<script>
+  import { cn } from '@/utils/cn';
+
+  function generateTOC() {
+    const article = document.querySelector('article .prose');
+    const tocList = document.getElementById('toc-list');
+    
+    if (!article || !tocList) return;
+    
+    const headings = article.querySelectorAll('h2, h3');
+    if (headings.length === 0) {
+      tocList.parentElement?.classList.add('hidden');
+      return;
+    }
+    
+    let currentH2: HTMLLIElement | null = null;
+    
+    headings.forEach((heading, index) => {
+      const id = heading.id || `heading-${index}`;
+      heading.id = id;
+      
+      const link = document.createElement('a');
+      link.href = `#${id}`;
+      link.textContent = heading.textContent || '';
+      link.className = cn(
+        'block py-1 px-2 rounded-md transition-colors',
+        'hover:bg-accent hover:text-accent-foreground',
+        heading.tagName === 'H3' && 'pl-6 text-sm'
+      );
+      
+      const li = document.createElement('li');
+      li.appendChild(link);
+      
+      if (heading.tagName === 'H2') {
+        tocList.appendChild(li);
+        currentH2 = li;
+      } else if (heading.tagName === 'H3' && currentH2) {
+        let subList = currentH2.querySelector('ul');
+        if (!subList) {
+          subList = document.createElement('ul');
+          subList.className = 'mt-1 space-y-1';
+          currentH2.appendChild(subList);
+        }
+        subList.appendChild(li);
+      } else {
+        tocList.appendChild(li);
+      }
+    });
+    
+    // Highlight active heading on scroll
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const id = entry.target.id;
+          const link = tocList.querySelector(`a[href="#${id}"]`);
+          if (link) {
+            link.classList.toggle('bg-accent', entry.isIntersecting);
+            link.classList.toggle('text-accent-foreground', entry.isIntersecting);
+            link.classList.toggle('font-semibold', entry.isIntersecting);
+          }
+        });
+      },
+      { rootMargin: '-20% 0px -70% 0px', threshold: 0 }
+    );
+    
+    headings.forEach((h) => observer.observe(h));
+  }
+  
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', generateTOC);
+  } else {
+    generateTOC();
+  }
+</script>

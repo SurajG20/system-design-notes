@@ -1,0 +1,110 @@
+---
+import ListLayout from '@/layouts/ListLayout.astro';
+import { getNotes, getCategories } from '@/utils/content';
+import NoteCard from '@/components/notes/NoteCard.astro';
+import FilterTabs from '@/components/taxonomy/FilterTabs.astro';
+
+const allNotes = await getNotes({ draft: false, sortBy: 'date', sortOrder: 'desc' });
+const categories = await getCategories();
+
+const categoryTabs = [
+  { value: 'all', label: 'All', count: allNotes.length, href: '/notes' },
+  ...categories.map((c) => ({ value: c.slug, label: c.name, count: c.count, href: `/categories/${c.slug}` })),
+];
+
+const sortOptions = [
+  { value: 'date:desc', label: 'Newest First' },
+  { value: 'date:asc', label: 'Oldest First' },
+  { value: 'title:asc', label: 'Title A-Z' },
+  { value: 'title:desc', label: 'Title Z-A' },
+  { value: 'readingTime:asc', label: 'Shortest Read' },
+  { value: 'readingTime:desc', label: 'Longest Read' },
+];
+---
+
+<ListLayout
+  title="All Notes"
+  description="Browse all system design notes, filtered by category or tag."
+>
+  <div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <FilterTabs
+          tabs={categoryTabs}
+          activeTab="all"
+          getHref={(value) => categoryTabs.find((t) => t.value === value)?.href ?? '/notes'}
+        />
+      </div>
+
+      <div class="flex items-center gap-2">
+        <label for="sort-select" class="sr-only">Sort by</label>
+        <select
+          id="sort-select"
+          class="rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+        >
+          {sortOptions.map((option) => (
+            <option value={option.value} selected={option.value === 'date:desc'}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3" id="notes-grid">
+      {allNotes.map((note) => (
+        <div
+          data-note
+          data-title={note.data.title}
+          data-date={note.data.publishDate.toISOString()}
+          data-reading-time={note.data.readingTime ?? Number.MAX_SAFE_INTEGER}
+        >
+          <NoteCard
+            title={note.data.title}
+            description={note.data.description}
+            slug={note.slug}
+            publishDate={note.data.publishDate}
+            updatedDate={note.data.updatedDate}
+            category={note.data.category}
+            tags={note.data.tags}
+            readingTime={note.data.readingTime}
+            coverImage={note.data.coverImage}
+            series={note.data.series}
+            seriesOrder={note.data.seriesOrder}
+          />
+        </div>
+      ))}
+    </div>
+
+    {allNotes.length === 0 && (
+      <div class="text-center py-12">
+        <p class="text-muted-foreground">No notes found. Check back soon!</p>
+      </div>
+    )}
+  </div>
+</ListLayout>
+
+<script>
+  const select = document.getElementById('sort-select') as HTMLSelectElement | null;
+  const grid = document.getElementById('notes-grid');
+
+  if (select && grid) {
+    select.addEventListener('change', () => {
+      const [sortBy, order] = select.value.split(':');
+      if (!sortBy || !order) return;
+      const dir = order === 'asc' ? 1 : -1;
+      const items = Array.from(grid.querySelectorAll<HTMLElement>('[data-note]'));
+      items.sort((a, b) => {
+        switch (sortBy) {
+          case 'title':
+            return dir * (a.dataset.title ?? '').localeCompare(b.dataset.title ?? '');
+          case 'readingTime':
+            return dir * (Number(a.dataset.readingTime) - Number(b.dataset.readingTime));
+          default:
+            return dir * ((new Date(a.dataset.date ?? 0).getTime() || 0) - (new Date(b.dataset.date ?? 0).getTime() || 0));
+        }
+      });
+      items.forEach((el) => grid.appendChild(el));
+    });
+  }
+</script>

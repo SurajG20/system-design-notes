@@ -1,0 +1,77 @@
+---
+import { cn } from '@/utils/cn';
+
+interface Props {
+  children: any;
+  content: string;
+  side?: 'top' | 'right' | 'bottom' | 'left';
+  align?: 'start' | 'center' | 'end';
+  class?: string;
+}
+const { children, content, side = 'top', align = 'center', class: className = '', ...rest } = Astro.props;
+---
+<div class="relative inline-block" {...rest}>
+  {children}
+  <div
+    class={cn(
+      'absolute z-50 px-3 py-2 text-xs font-medium text-popover-foreground bg-popover border border-border rounded-md shadow-lg opacity-0 invisible transition-all duration-200',
+      'whitespace-nowrap pointer-events-none',
+      side === 'top' && 'bottom-full left-1/2 -translate-x-1/2 mb-2',
+      side === 'bottom' && 'top-full left-1/2 -translate-x-1/2 mt-2',
+      side === 'left' && 'right-full top-1/2 -translate-y-1/2 mr-2',
+      side === 'right' && 'left-full top-1/2 -translate-y-1/2 ml-2',
+      align === 'start' && (side === 'top' || side === 'bottom') && 'left-0 -translate-x-0',
+      align === 'end' && (side === 'top' || side === 'bottom') && 'right-0 -translate-x-0',
+      align === 'start' && (side === 'left' || side === 'right') && 'top-0 -translate-y-0',
+      align === 'end' && (side === 'left' || side === 'right') && 'bottom-0 -translate-y-0',
+    )}
+    role="tooltip"
+  >
+    {content}
+    <div
+      class={cn(
+        'absolute w-0 h-0 border-4 border-transparent',
+        side === 'top' && 'bottom-[-8px] left-1/2 -translate-x-1/2 border-t-popover',
+        side === 'bottom' && 'top-[-8px] left-1/2 -translate-x-1/2 border-b-popover',
+        side === 'left' && 'right-[-8px] top-1/2 -translate-y-1/2 border-l-popover',
+        side === 'right' && 'left-[-8px] top-1/2 -translate-y-1/2 border-r-popover',
+      )}
+    />
+  </div>
+</div>
+
+<script>
+  const tooltip = document.currentScript?.parentElement;
+  if (!tooltip) return;
+  
+  const trigger = tooltip.firstElementChild;
+  const content = tooltip.querySelector('[role="tooltip"]');
+  
+  if (!trigger || !content) return;
+  
+  let hideTimeout: number;
+  
+  trigger.addEventListener('mouseenter', () => {
+    clearTimeout(hideTimeout);
+    content.classList.remove('opacity-0', 'invisible');
+    content.classList.add('opacity-100', 'visible');
+  });
+  
+  trigger.addEventListener('mouseleave', () => {
+    hideTimeout = window.setTimeout(() => {
+      content.classList.add('opacity-0', 'invisible');
+      content.classList.remove('opacity-100', 'visible');
+    }, 100);
+  });
+  
+  content.addEventListener('mouseenter', () => {
+    clearTimeout(hideTimeout);
+  });
+  
+  content.addEventListener('mouseleave', () => {
+    hideTimeout = window.setTimeout(() => {
+      content.classList.add('opacity-0', 'invisible');
+      content.classList.remove('opacity-100', 'visible');
+    }, 100);
+  });
+</script>

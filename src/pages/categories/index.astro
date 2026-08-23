@@ -1,0 +1,31 @@
+---
+import ListLayout from '@/layouts/ListLayout.astro';
+import { getCategories } from '@/utils/content';
+import CategoryList from '@/components/taxonomy/CategoryList.astro';
+
+const categories = await getCategories();
+---
+
+<ListLayout
+  title="Categories"
+  description="Browse notes by category. Each category contains curated notes on a specific system design topic."
+>
+  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    {categories.map((cat) => (
+      <CategoryList
+        slug={cat.slug}
+        name={cat.name}
+        count={cat.count}
+        description={
+          cat.slug === 'distributed-systems' ? 'Consensus, replication, partitioning, and fault tolerance in distributed systems.' :
+          cat.slug === 'system-design-fundamentals' ? 'Core concepts: scalability, availability, consistency, and trade-offs.' :
+          cat.slug === 'databases' ? 'SQL vs NoSQL, indexing, transactions, sharding, and database selection.' :
+          cat.slug === 'caching' ? 'Cache strategies, invalidation, CDN, Redis, and caching patterns.' :
+          cat.slug === 'messaging' ? 'Message queues, event streaming, pub/sub, and asynchronous communication.' :
+          cat.slug === 'case-studies' ? 'Real-world system architectures from tech companies.' :
+          'Microservices, event-driven, CQRS, and other architectural patterns.'
+        }
+      />
+    ))}
+  </div>
+</ListLayout>

@@ -1,0 +1,32 @@
+---
+import ListLayout from '@/layouts/ListLayout.astro';
+import { getTags } from '@/utils/content';
+import TagCloud from '@/components/taxonomy/TagCloud.astro';
+
+const tags = await getTags();
+---
+
+<ListLayout
+  title="Tags"
+  description="Browse notes by tag. Tags provide a more granular way to find related content across categories."
+>
+  <div class="space-y-8">
+    <TagCloud tags={tags} maxTags={100} />
+    
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {tags.map((tag) => (
+        <a
+          href={`/tags/${tag.name.toLowerCase().replace(/\s+/g, '-')}`}
+          class="group p-4 rounded-xl border border-border bg-card hover:border-primary/50 hover:bg-accent/30 transition-all"
+        >
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="font-semibold text-foreground group-hover:text-primary transition-colors">
+              {tag.name}
+            </h3>
+            <span class="text-sm text-muted-foreground">{tag.count}</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</ListLayout>

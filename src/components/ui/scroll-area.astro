@@ -1,0 +1,39 @@
+---
+import { cn } from '@/utils/cn';
+interface Props {
+  children: any;
+  class?: string;
+  orientation?: 'horizontal' | 'vertical' | 'both';
+}
+const { children, class: className = '', orientation = 'vertical', ...rest } = Astro.props;
+---
+<div
+  class={cn('relative', orientation === 'vertical' && 'h-full', orientation === 'horizontal' && 'w-full', className)}
+  {...rest}
+>
+  <div class="overflow-auto" style={orientation === 'both' ? 'scrollbar-width: none;' : ''}>
+    {children}
+  </div>
+</div>
+
+<script>
+  // Simple scrollbar styling for webkit
+  const style = document.createElement('style');
+  style.textContent = `
+    .scroll-area::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scroll-area::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .scroll-area::-webkit-scrollbar-thumb {
+      background: var(--color-muted);
+      border-radius: 3px;
+    }
+    .scroll-area::-webkit-scrollbar-thumb:hover {
+      background: var(--color-muted-foreground);
+    }
+  `;
+  document.head.appendChild(style);
+</script>

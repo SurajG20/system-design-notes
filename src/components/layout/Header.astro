@@ -1,0 +1,124 @@
+---
+import { Menu, X, Search } from '@lucide/astro';
+import ThemeToggle from './ThemeToggle.astro';
+import MobileMenu from './MobileMenu.astro';
+---
+<>
+<header class="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+  <div class="container mx-auto flex h-16 items-center justify-between px-4">
+    <div class="flex items-center gap-8">
+      <a href="/" class="flex items-center gap-2" aria-label="System Design Notes - Home">
+        <svg class="h-6 w-6 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="2" y="3" width="20" height="14" rx="2" />
+          <path d="M8 21h8" />
+          <path d="M12 17v4" />
+        </svg>
+        <span class="font-display font-bold text-xl tracking-tight">System Design Notes</span>
+      </a>
+      
+      <nav class="hidden md:flex items-center gap-6" aria-label="Main navigation">
+        <a href="/notes" class="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">All Notes</a>
+        <a href="/categories" class="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Categories</a>
+        <a href="/tags" class="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Tags</a>
+      </nav>
+    </div>
+    
+    <div class="flex items-center gap-4">
+      <button
+        id="search-trigger"
+        class="relative h-10 w-10 rounded-md border border-border bg-background hover:bg-accent hover:text-accent-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        aria-label="Search notes"
+        aria-expanded="false"
+      >
+        <Search class="h-5 w-5" aria-hidden="true" />
+        <span class="sr-only">Search</span>
+      </button>
+      
+      <ThemeToggle />
+      
+      <button
+        id="mobile-menu-trigger"
+        class="md:hidden h-10 w-10 rounded-md border border-border bg-background hover:bg-accent hover:text-accent-foreground transition-colors"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+      >
+        <Menu class="h-5 w-5" aria-hidden="true" />
+        <X class="h-5 w-5 hidden" aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+  
+  <MobileMenu />
+  
+  <div
+    id="search-modal"
+    class="fixed inset-0 z-50 hidden items-start justify-center pt-16 px-4 pb-4 bg-background/80 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Search notes"
+  >
+    <div class="w-full max-w-2xl animate-scale-in">
+      <div class="relative">
+        <Search class="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+        <input
+          type="search"
+          id="search-input"
+          placeholder="Search notes... (⌘K)"
+          class="w-full h-12 rounded-xl border border-border bg-background pl-12 pr-4 text-base focus:outline-none focus:ring-2 focus:ring-ring"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <kbd class="absolute right-4 top-1/2 hidden items-center gap-1 -translate-y-1/2 rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground md:flex">⌘K</kbd>
+      </div>
+      <div id="search-results" class="mt-4 max-h-[60vh] overflow-auto"></div>
+    </div>
+  </div>
+</header>
+
+<script>
+  // Search modal toggle
+  const searchTrigger = document.getElementById('search-trigger');
+  const searchModal = document.getElementById('search-modal');
+  const searchInput = document.getElementById('search-input');
+  
+  if (searchTrigger && searchModal && searchInput) {
+    searchTrigger.addEventListener('click', () => {
+      const isOpen = searchModal.classList.toggle('hidden');
+      searchTrigger.setAttribute('aria-expanded', (!isOpen).toString());
+      if (!isOpen) {
+        searchInput.focus();
+      }
+    });
+    
+    // Close on Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !searchModal.classList.contains('hidden')) {
+        searchModal.classList.add('hidden');
+        searchTrigger.setAttribute('aria-expanded', 'false');
+        searchTrigger.focus();
+      }
+      
+      // Open with ⌘K
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        if (searchModal.classList.contains('hidden')) {
+          searchModal.classList.remove('hidden');
+          searchInput.focus();
+          searchTrigger.setAttribute('aria-expanded', 'true');
+        }
+      }
+    });
+    
+    // Close on backdrop click
+    searchModal.addEventListener('click', (e) => {
+      if (e.target === searchModal) {
+        searchModal.classList.add('hidden');
+        searchTrigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+  
+  // Mobile menu handled by MobileMenu component
+</script>
+</>

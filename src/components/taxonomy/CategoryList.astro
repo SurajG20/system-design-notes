@@ -1,0 +1,46 @@
+---
+import { FolderOpen, ChevronRight } from '@lucide/astro';
+import Card from '@/components/ui/card.astro';
+import CardHeader from '@/components/ui/card-header.astro';
+import CardTitle from '@/components/ui/card-title.astro';
+import CardContent from '@/components/ui/card-content.astro';
+import CardFooter from '@/components/ui/card-footer.astro';
+import Badge from '@/components/ui/badge.astro';
+
+interface Props {
+  slug: string;
+  name: string;
+  count: number;
+  description?: string;
+}
+
+const { slug, name, count, description } = Astro.props;
+---
+<Card class="group h-full flex flex-col transition-all hover:shadow-lg hover:border-primary/30">
+  <CardHeader>
+    <div class="flex items-center gap-2 text-primary mb-2">
+      <FolderOpen class="h-5 w-5" aria-hidden="true" />
+      <CardTitle class="text-lg">{name}</CardTitle>
+    </div>
+    {description && <p class="text-sm text-muted-foreground">{description}</p>}
+  </CardHeader>
+  
+  <CardContent class="flex-1">
+    <div class="flex items-center justify-between">
+      <span class="text-3xl font-bold text-foreground">{count}</span>
+      <Badge variant="outline" class="text-muted-foreground">
+        {count} note{count !== 1 ? 's' : ''}
+      </Badge>
+    </div>
+  </CardContent>
+  
+  <CardFooter class="pt-0">
+    <a
+      href={`/categories/${slug}`}
+      class="w-full flex items-center justify-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors"
+    >
+      Browse notes
+      <ChevronRight class="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+    </a>
+  </CardFooter>
+</Card>

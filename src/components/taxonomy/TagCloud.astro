@@ -1,0 +1,47 @@
+---
+import { cn } from '@/utils/cn';
+import Badge from '@/components/ui/badge.astro';
+
+interface Props {
+  tags: { name: string; count: number }[];
+  maxTags?: number;
+}
+
+const { tags, maxTags = 50 } = Astro.props;
+const displayTags = tags.slice(0, maxTags);
+const maxCount = displayTags[0]?.count || 1;
+const minCount = displayTags[displayTags.length - 1]?.count || 1;
+
+function getTagSize(count: number): string {
+  if (maxCount === minCount) return 'text-base';
+  const ratio = (count - minCount) / (maxCount - minCount);
+  const sizes = ['text-xs', 'text-sm', 'text-base', 'text-lg', 'text-xl'];
+  const index = Math.floor(ratio * (sizes.length - 1));
+  return sizes[index] ?? 'text-base';
+}
+
+function getTagOpacity(count: number): string {
+  if (maxCount === minCount) return 'opacity-100';
+  const ratio = (count - minCount) / (maxCount - minCount);
+  return `opacity-${Math.round(60 + ratio * 40)}`;
+}
+---
+<div class="flex flex-wrap gap-2" role="list" aria-label="Tags">
+  {displayTags.map((tag) => (
+    <Badge
+      variant="outline"
+      class={cn(
+        'group',
+        getTagSize(tag.count),
+        getTagOpacity(tag.count),
+        'hover:bg-primary/10 hover:border-primary/50 hover:text-primary transition-all'
+      )}
+      role="listitem"
+    >
+      <a href={`/tags/${tag.name.toLowerCase().replace(/\s+/g, '-')}`} class="flex items-center gap-1">
+        {tag.name}
+        <span class="text-xs opacity-60 group-hover:opacity-100">({tag.count})</span>
+      </a>
+    </Badge>
+  ))}
+</div>
